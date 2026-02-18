@@ -1,0 +1,207 @@
+<div class="container" style="padding: 0; background: transparent; box-shadow: none; border: none;">
+
+    <style>
+        .segmented-control { display: inline-flex; background: #E5E5EA; border-radius: 8px; padding: 3px; }
+        .segment-btn {
+            background: transparent; border: none; padding: 8px 20px; border-radius: 6px;
+            font-size: 0.85rem; font-weight: 500; color: var(--apple-text-muted); cursor: pointer; transition: 0.2s;
+        }
+        .segment-btn.active { background: #FFFFFF; color: var(--apple-text); box-shadow: 0 1px 3px rgba(0,0,0,0.1); font-weight: 600; }
+
+        .search-container { position: relative; width: 100%; max-width: 320px; }
+        .search-container i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--apple-text-muted); }
+        .search-container input { padding-left: 40px; border-radius: 10px; background: #FFFFFF; border: 1px solid var(--apple-border); box-shadow: var(--shadow-sm);}
+        .search-container input:focus { box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15); border-color: var(--apple-blue); }
+
+        .accordion-header {
+            padding: 16px 20px; background: #FFFFFF; border-bottom: 1px solid var(--apple-border);
+            cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s;
+        }
+        .accordion-header:hover { background: #F9F9FB; }
+        .accordion-body, .sub-body { display: none; background: #F5F5F7; }
+
+        .sub-header {
+            padding: 14px 20px 14px 36px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.03); cursor: pointer; transition: background 0.2s;
+        }
+        .sub-header:hover { background: rgba(0,0,0,0.02); }
+        .qty-pill { background: rgba(0, 122, 255, 0.1); color: var(--apple-blue); padding: 4px 12px; border-radius: 50px; font-size: 0.8rem; font-weight: 600; }
+
+        .btn-icon-sm { width: 34px; height: 34px; border-radius: 50px; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; transition: 0.2s; background: #F2F2F7; }
+        .btn-cart { color: var(--apple-blue); } .btn-cart:hover { background: var(--apple-blue); color: #fff; }
+        .btn-upgrade { color: var(--apple-orange); } .btn-upgrade:hover { background: var(--apple-orange); color: #fff; }
+        .btn-damage { color: var(--apple-red); } .btn-damage:hover { background: var(--apple-red); color: #fff; }
+
+        .action-buttons-row { display: flex; gap: 8px; }
+
+        #cart-fab {
+            position: fixed; bottom: 30px; right: 30px; background: var(--apple-blue); color: white;
+            width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3); cursor: pointer; z-index: 1000; transition: 0.2s; border: none;
+        }
+        #cart-fab:hover { transform: scale(1.05); }
+        #cart-count {
+            position: absolute; top: -4px; right: -4px; background: var(--apple-red); color: white;
+            border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-weight: bold; border: 2px solid #F5F5F7; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .cart-modal-card { width: 95%; max-width: 850px; display: flex; flex-direction: column; max-height: 85vh; padding: 0; overflow: hidden; }
+        .cart-layout { display: grid; grid-template-columns: 1.3fr 1fr; height: 100%; overflow: hidden; }
+        .cart-items-scroll { overflow-y: auto; padding: 24px; background: #F9F9FB; }
+        .cart-billing-panel { background: #FFFFFF; padding: 24px; border-left: 1px solid var(--apple-border); overflow-y: auto; }
+        .cart-item-row { background: #FFFFFF; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm); border: 1px solid var(--apple-border); display: flex; justify-content: space-between; align-items: center; }
+
+        @media (max-width: 768px) {
+            .cart-layout { display: flex !important; flex-direction: column; overflow-y: auto; }
+            .cart-items-scroll { flex: none; padding: 16px; overflow: visible; max-height: 35vh; overflow-y: auto;}
+            .cart-billing-panel { flex: none; border-left: none; border-top: 1px solid var(--apple-border); padding: 16px;}
+            .header-actions { flex-direction: column; align-items: stretch; gap: 16px; }
+            .segmented-control { width: 100%; display: flex; }
+            .segment-btn { flex: 1; text-align: center; }
+            .search-container { max-width: 100%; }
+            #cart-fab { bottom: 20px; right: 20px; width: 50px; height: 50px;}
+        }
+    </style>
+
+    <div class="header-actions" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+        <div class="segmented-control">
+            <button class="segment-btn active" id="btn-list" onclick="switchView('list')"><i class="fa-solid fa-list-ul"></i> Database</button>
+            <button class="segment-btn" id="btn-batch" onclick="switchView('batch')"><i class="fa-solid fa-layer-group"></i> Batches</button>
+        </div>
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="inventorySearch" placeholder="Search inventory...">
+        </div>
+    </div>
+
+    <div id="view-list" class="form-section" style="padding:0; overflow:hidden;"><div id="inventory-tree"></div></div>
+    <div id="view-batch" class="table-wrapper" style="display: none; padding:0; overflow:hidden;">
+        <table id="batch-table" class="mobile-cards">
+<!--            <thead><tr><th>Batch Callsign</th><th>Ingest Date</th><th>Source</th></tr></thead>-->
+            <tbody id="batch-table-body"></tbody></table>
+    </div>
+
+    <div id="item-modal" class="modal-overlay" style="z-index: 3500;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Configure Item</h3>
+                <button class="close-btn" onclick="InventoryApp.Cart.closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px; color:var(--apple-text-muted); font-size:0.95rem;"><span>Available Stock:</span> <strong id="modal-stock" style="color:var(--apple-text);">0</strong></div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:24px; color:var(--apple-text-muted); font-size:0.95rem;"><span>Unit Cost Price:</span> <span id="modal-cp" style="color:var(--apple-text);">₹0</span></div>
+
+            <div class="grid-2">
+                <div><label>Quantity</label><input type="number" id="input-qty" min="1" oninput="InventoryApp.Cart.calcModal()"></div>
+                <div><label>Selling Price (₹)</label><input type="number" id="input-sp" oninput="InventoryApp.Cart.calcModal()"></div>
+            </div>
+
+            <div style="background:#F2F2F7; border-radius:12px; padding:16px; margin-top:24px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px; color:var(--apple-text-muted); font-size:0.9rem;"><span>Total Cost:</span> <strong id="disp-total-cp" style="color:var(--apple-text);">₹0</strong></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:16px; color:var(--apple-text-muted); font-size:0.9rem;"><span>Total Revenue:</span> <strong id="disp-total-sp" style="color:var(--apple-blue);">₹0</strong></div>
+                <div id="profit-box" style="text-align:right; font-weight:600; font-size:1.05rem; border-top:1px solid #D2D2D7; padding-top:12px;">Profit: ₹0</div>
+            </div>
+
+            <button class="btn-submit" onclick="InventoryApp.Cart.saveItem()" style="margin-top:24px;">Confirm & Add</button>
+        </div>
+    </div>
+
+    <div id="upgrade-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 style="color:var(--apple-orange);">Upgrade Asset</h3>
+                <button class="close-btn" onclick="InventoryApp.Actions.closeUpgrade()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p id="upgrade-subtitle" style="color:var(--apple-text-muted); font-size:0.9rem; margin-top:-10px; margin-bottom:24px;"></p>
+            <div class="grid-2">
+                <div><label>Units to Upgrade</label><input type="number" id="upg-qty" min="1"></div>
+                <div><label>Target Size</label><input type="text" id="upg-size" placeholder="e.g. 10 inch"></div>
+            </div>
+            <div style="margin-top:20px;">
+                <label>Additional Capital Expense (₹)</label>
+                <input type="number" id="upg-expense" placeholder="0.00">
+                <small style="color:var(--apple-text-muted); display:block; margin-top:6px;">Labor and materials added to unit cost.</small>
+            </div>
+            <button class="btn-submit" style="margin-top:28px; background:var(--apple-orange);" onclick="InventoryApp.Actions.submitUpgrade()">Execute Upgrade</button>
+        </div>
+    </div>
+
+    <div id="damage-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 style="color:var(--apple-red);">Report Damage</h3>
+                <button class="close-btn" onclick="InventoryApp.Actions.closeDamage()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p id="damage-subtitle" style="color:var(--apple-text-muted); font-size:0.9rem; margin-top:-10px; margin-bottom:24px;"></p>
+            <div class="grid-2">
+                <div><label>Lost Units</label><input type="number" id="dmg-qty" min="1"></div>
+                <div>
+                    <label>Reason for Loss</label>
+                    <select id="dmg-reason">
+                        <option value="Withered">Withered / Dried</option>
+                        <option value="Broken">Broken Pot</option>
+                        <option value="Pest">Pest / Disease</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+            <button class="btn-submit" style="margin-top:28px; background:var(--apple-red);" onclick="InventoryApp.Actions.submitDamage()">Purge from Stock</button>
+        </div>
+    </div>
+
+    <div id="cart-popup" class="modal-overlay">
+        <div class="modal-card cart-modal-card">
+            <div class="modal-header" style="padding: 24px 24px 0 24px; margin-bottom: 0;">
+                <h3 style="margin:0;">Current Order</h3>
+                <button class="close-btn" onclick="InventoryApp.Cart.toggleCart()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="cart-layout">
+                <div class="cart-items-scroll" id="cart-items">
+                    <div style="text-align:center; padding:50px; color:var(--apple-text-muted);"><i class="fa-solid fa-basket-shopping" style="font-size:3rem; margin-bottom:16px; opacity:0.5;"></i><br>Cart is empty</div>
+                </div>
+
+                <div class="cart-billing-panel">
+                    <div style="margin-bottom:16px;"><label>Date</label><input type="date" id="billDate" disabled style="background:#F2F2F7; color:var(--apple-text-muted); border:none;"></div>
+                    <div style="margin-bottom:16px;">
+                        <label>Customer Details</label>
+                        <input type="text" id="custSearch" list="customer-list" placeholder="Search existing..." oninput="InventoryApp.Cart.onCustomerSelect(this)" style="margin-bottom:10px;">
+                        <datalist id="customer-list"></datalist>
+                        <div class="grid-2" style="gap:10px;">
+                            <input type="text" id="custName" placeholder="Name">
+                            <input type="text" id="custMobile" placeholder="Mobile">
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-bottom:24px;">
+                        <div><label>Misc Item</label><input type="text" id="miscLabel" placeholder="e.g. Delivery"></div>
+                        <div><label>Misc Cost</label><input type="number" id="miscCost" placeholder="0.0" oninput="InventoryApp.Cart.renderTotal()"></div>
+                    </div>
+
+                    <div style="background:#F2F2F7; border-radius:12px; padding:20px; margin-top:auto; text-align:center; margin-bottom:20px;">
+                        <div style="font-size:0.85rem; font-weight:600; color:var(--apple-text-muted); text-transform:uppercase; letter-spacing:0.5px;">Total Payable</div>
+                        <div style="font-size:2.2rem; font-weight:700; color:var(--apple-text); margin-top:4px;">₹<span id="cart-bill-total">0</span></div>
+                    </div>
+
+                    <div style="margin-bottom:24px;">
+                        <label style="text-align:center;">Amount Received</label>
+                        <input type="number" id="amountPaid" placeholder="0.00" style="font-size:1.2rem; font-weight:600; text-align:center;">
+                    </div>
+                    <button class="btn-submit" onclick="InventoryApp.Cart.checkout()">Generate Invoice</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button id="cart-fab" onclick="InventoryApp.Cart.toggleCart()">
+        <i class="fa-solid fa-cart-shopping" style="font-size:1.2rem;"></i>
+        <span id="cart-count">0</span>
+    </button>
+</div>
+
+<script>
+    window.switchView = function(view) {
+        document.getElementById('btn-list').classList.toggle('active', view==='list');
+        document.getElementById('btn-batch').classList.toggle('active', view==='batch');
+        InventoryApp.Main.switchView(view);
+    };
+</script>

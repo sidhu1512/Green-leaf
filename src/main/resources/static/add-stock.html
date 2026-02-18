@@ -1,0 +1,45 @@
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <div>
+            <h2>Incoming Stock</h2>
+            <p style="color: var(--apple-text-muted); margin-top: 4px;">Register a new inventory batch.</p>
+        </div>
+        <button class="btn-submit" onclick="submitBatch()" style="width: auto; border-radius: 50px;">
+            <i class="fa-solid fa-cloud-arrow-up"></i> &nbsp; Save Batch
+        </button>
+    </div>
+
+    <div class="form-section">
+        <h4 style="margin-bottom:16px; border-bottom:1px solid var(--apple-border); padding-bottom:12px;">Batch Details</h4>
+        <div class="grid-3" style="align-items: end;">
+            <div>
+                <label>Batch Name / ID</label>
+                <input type="text" id="batchName" placeholder="e.g. ALPHA-001">
+            </div>
+            <div>
+                <label>Purchase Date</label>
+                <input type="date" id="purchaseDate">
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; background: #F9F9FB; padding: 10px 16px; border-radius: var(--radius-sm); border: 1px solid var(--apple-border); height: 43px;">
+                <input type="checkbox" id="isInHouse" style="width:16px; height:16px; margin:0;">
+                <label for="isInHouse" style="margin:0; font-size:0.9rem; color:var(--apple-text); cursor:pointer;">In-House Production</label>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 24px;">
+        <h4 style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+            <span>Plant Assets</span>
+        </h4>
+        <div id="plant-list-container"></div>
+        <button onclick="addPlantRow()" style="width: 100%; border: 2px dashed #C7C7CC; background: #F9F9FB; color: var(--apple-blue); padding: 16px; border-radius: var(--radius-md); font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <i class="fa-solid fa-plus"></i> Add Another Plant
+        </button>
+    </div>
+
+    <div class="form-section" style="background: #F0F8FF; border: 1px solid #BEE3F8;">
+        <label style="color:var(--apple-blue);">Additional Expenses (Transport / Labor)</label>
+        <input type="number" id="totalExpense" placeholder="0.00" style="font-weight: 600; color: var(--apple-blue);">
+        <small style="color:var(--apple-text-muted); display:block; margin-top:6px;">This cost will be distributed proportionally by weight.</small>
+    </div>
+</div>

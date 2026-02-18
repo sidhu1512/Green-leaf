@@ -1,0 +1,116 @@
+<div class="container" style="padding: 0; background: transparent; box-shadow: none; border: none;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:24px;">
+        <div>
+            <h2 style="margin: 0;">Analytics</h2>
+            <p style="color: var(--apple-text-muted); margin-top: 4px;">Business intelligence and performance metrics.</p>
+        </div>
+    </div>
+
+    <div class="form-section" style="padding: 16px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div id="filter-default" style="display:flex; width:100%; align-items:center; gap:16px;">
+            <div style="background:#F2F2F7; padding:8px 16px; border-radius:50px; font-size:0.85rem; font-weight:600; color:var(--apple-text-muted); display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-clock"></i> All Time Data
+            </div>
+            <div style="flex-grow: 1;"></div>
+            <button class="btn-action" onclick="ReportsApp.toggleMode(true)" style="background:#FFFFFF; border:1px solid #D2D2D7;">
+                <i class="fa-solid fa-calendar-days"></i> Filter by Date
+            </button>
+        </div>
+        <div id="filter-range" style="display:none; width:100%; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:8px; background:#F2F2F7; padding:6px 16px; border-radius:50px;">
+                <span style="font-size:0.8rem; font-weight:600; color:var(--apple-text-muted);">FROM</span>
+                <input type="date" id="startDate" style="border:none; background:transparent; padding:0; height:auto; color:var(--apple-text); font-weight:500;">
+            </div>
+            <i class="fa-solid fa-arrow-right" style="color:var(--apple-text-muted);"></i>
+            <div style="display:flex; align-items:center; gap:8px; background:#F2F2F7; padding:6px 16px; border-radius:50px;">
+                <span style="font-size:0.8rem; font-weight:600; color:var(--apple-text-muted);">TO</span>
+                <input type="date" id="endDate" style="border:none; background:transparent; padding:0; height:auto; color:var(--apple-text); font-weight:500;">
+            </div>
+            <button class="btn-submit" style="width:auto; padding:8px 20px; border-radius:50px;" onclick="ReportsApp.applyFilter()">Apply</button>
+            <button class="close-btn" style="background:transparent; margin-left:auto;" onclick="ReportsApp.resetFilter()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom: 24px;">
+        <div class="dashboard-card" style="text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="font-size:0.85rem; font-weight:600; color:var(--apple-text-muted); text-transform:uppercase;">Gross Revenue</div>
+                <div style="width:32px; height:32px; border-radius:8px; background:rgba(52,199,89,0.1); color:var(--apple-green); display:flex; align-items:center; justify-content:center;"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            </div>
+            <div class="dashboard-number" id="kpi-revenue">₹0</div>
+        </div>
+        <div class="dashboard-card" style="text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="font-size:0.85rem; font-weight:600; color:var(--apple-text-muted); text-transform:uppercase;">Net Profit</div>
+                <div style="width:32px; height:32px; border-radius:8px; background:rgba(0,122,255,0.1); color:var(--apple-blue); display:flex; align-items:center; justify-content:center;"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <div class="dashboard-number" id="kpi-profit">₹0</div>
+        </div>
+        <div class="dashboard-card" style="text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="font-size:0.85rem; font-weight:600; color:var(--apple-text-muted); text-transform:uppercase;">Stock Value</div>
+                <div style="width:32px; height:32px; border-radius:8px; background:rgba(255,149,0,0.1); color:var(--apple-orange); display:flex; align-items:center; justify-content:center;"><i class="fa-solid fa-boxes-stacked"></i></div>
+            </div>
+            <div class="dashboard-number" id="kpi-stock">₹0</div>
+        </div>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns: 2fr 1fr; margin-bottom: 24px;">
+        <div class="form-section" style="margin-bottom:0; display:flex; flex-direction:column; padding: 16px;">
+            <h4 style="margin-bottom:15px; font-size:1.05rem;">Financial Trends</h4>
+            <div style="position:relative; height:250px; width:100%; flex-grow:1;"><canvas id="mainChart"></canvas></div>
+        </div>
+        <div class="form-section" style="margin-bottom:0; display:flex; flex-direction:column; padding: 16px;">
+            <h4 style="margin-bottom:15px; font-size:1.05rem;">Inventory Allocation</h4>
+            <div style="position:relative; height:250px; width:100%; flex-grow:1;"><canvas id="pieChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="table-wrapper" style="padding:0; margin-bottom:40px;">
+        <div style="padding:15px 20px; border-bottom:1px solid var(--apple-border); display:flex; gap:20px; overflow-x: auto; white-space: nowrap;">
+            <button id="tab-plants" onclick="ReportsApp.switchTab('plants')" style="background:none; border:none; padding:8px 0; font-size:1rem; font-weight:600; color:var(--apple-blue); border-bottom:2px solid var(--apple-blue);">Top Assets</button>
+            <button id="tab-customers" onclick="ReportsApp.switchTab('customers')" style="background:none; border:none; padding:8px 0; font-size:1rem; font-weight:600; color:var(--apple-text-muted); border-bottom:2px solid transparent;">Top Customers</button>
+        </div>
+
+        <div id="view-plants">
+            <table class="mobile-cards sortable-table" style="margin:0; box-shadow:none;">
+                <thead>
+                <tr>
+                    <th style="cursor:pointer;" onclick="ReportsApp.sortPlants('name')">Asset Name <i class="fa-solid fa-sort" style="opacity:0.5; margin-left:4px;"></i></th>
+                    <th style="cursor:pointer; text-align:left;" onclick="ReportsApp.sortPlants('quantitySold')">Volume <i class="fa-solid fa-sort" style="opacity:0.5; margin-left:4px;"></i></th>
+                    <th style="cursor:pointer; text-align:left;" onclick="ReportsApp.sortPlants('revenue')">Revenue <i class="fa-solid fa-sort" style="opacity:0.5; margin-left:4px;"></i></th>
+                    <th style="cursor:pointer; text-align:left;" onclick="ReportsApp.sortPlants('profit')">Profit <i class="fa-solid fa-sort" style="opacity:0.5; margin-left:4px;"></i></th>
+                </tr>
+                </thead>
+                <tbody id="top-plants-body"></tbody>
+            </table>
+        </div>
+
+        <div id="view-customers" style="display:none;">
+            <table class="mobile-cards sortable-table" style="margin:0; box-shadow:none;">
+                <thead>
+                <tr>
+                    <th style="cursor:pointer;" onclick="ReportsApp.sortCustomers('name')">Client Name <i class="fa-solid fa-sort" style="opacity:0.5; margin-left:4px;"></i></th>
+                    <th style="cursor:pointer; text-align:left;" onclick="ReportsApp.sortCustomers('billCount')">Invoices <i class="fa-solid fa-sort" style="opacity:0.5; margin-left:4px;"></i></th>
+                    <th style="cursor:pointer; text-align:left;" onclick="ReportsApp.sortCustomers('totalSpent')">Expenditure <i class="fa-solid fa-sort" style="opacity:0.5; margin-left:4px;"></i></th>
+                    <th style="cursor:pointer; text-align:left;" onclick="ReportsApp.sortCustomers('totalProfit')">Profit <i class="fa-solid fa-sort" style="opacity:0.5; margin-left:4px;"></i></th>
+                </tr>
+                </thead>
+                <tbody id="top-cust-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 900px) {
+        .grid-2[style*="grid-template-columns: 2fr 1fr"] { grid-template-columns: 1fr !important; }
+    }
+    .rank-num { background:#F2F2F7; color:var(--apple-text-muted); width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:600; margin-right:12px; }
+    .rank-1 { background:rgba(255, 149, 0, 0.1); color:var(--apple-orange); }
+    .rank-2 { background:rgba(0, 122, 255, 0.1); color:var(--apple-blue); }
+    .rank-3 { background:rgba(52, 199, 89, 0.1); color:var(--apple-green); }
+
+    .expand-row { cursor: pointer; transition: 0.2s; }
+    .expand-row:hover { background: #F9F9FB; }
+</style>

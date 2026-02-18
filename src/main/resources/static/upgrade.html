@@ -1,0 +1,69 @@
+<div class="container" style="background:transparent; border:none; box-shadow:none; padding:0;">
+    <div style="display:flex; align-items:center; gap:15px; margin-bottom:25px; border-bottom:var(--glass-border); padding-bottom:15px;">
+        <button onclick="loadModule('inventory.html', document.querySelector('.nav-item:nth-child(3)'))" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text-muted); transition:0.3s;"><i class="fa-solid fa-arrow-left"></i></button>
+        <h2 style="margin:0; color:#FF9800; text-shadow:0 0 15px rgba(255,152,0,0.4); text-transform:uppercase;">Asset Upgrade</h2>
+    </div>
+
+    <div class="form-section">
+        <label>Select Target Asset</label>
+        <select id="upgradeSource" style="margin-bottom: 20px;"><option value="">-- RETRIEVING ASSET LIST --</option></select>
+        <label>Quantity to Upgrade</label>
+        <input type="number" id="upgradeQty" placeholder="Units">
+    </div>
+
+    <div class="form-section" style="background:rgba(0,229,255,0.05); border-color:rgba(0,229,255,0.2);">
+        <div class="grid-2">
+            <div>
+                <label>New Size Specification</label>
+                <input type="text" id="newSize" placeholder="e.g. 10 Inch">
+            </div>
+            <div>
+                <label>Added Expense (₹)</label>
+                <input type="number" id="upgradeExpense" placeholder="0.00" style="color:var(--neon-green);">
+                <small style="color:var(--text-muted); display:block; margin-top:5px;">Added to capital base of resulting assets.</small>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-submit" style="background:rgba(255,152,0,0.1); border-color:#FF9800; color:#FF9800; text-shadow:none; box-shadow:none;" onclick="submitUpgrade()"><i class="fa-solid fa-arrow-up"></i> EXECUTE UPGRADE</button>
+</div>
+
+<script>
+    (async function initUpgrade() {
+        const select = document.getElementById('upgradeSource');
+        try {
+            const response = await fetch('/api/inventory/all');
+            if(response.status === 204) { select.innerHTML = '<option value="">-- INVENTORY EMPTY --</option>'; return; }
+            const batches = await response.json();
+            select.innerHTML = '<option value="">-- SELECT ASSET --</option>';
+            let validItems = [];
+            batches.forEach(b => {
+                (b.plantItems || []).forEach(i => {
+                    if (i.quantity > 0) validItems.push({ id: i.id, name: i.plantName, text: `${i.plantName} (${i.size}) - ${b.batchName} (Vol: ${i.quantity})` });
+                });
+            });
+            validItems.sort((a, b) => a.name.localeCompare(b.name));
+            validItems.forEach(i => { const opt = document.createElement('option'); opt.value = i.id; opt.text = i.text; select.appendChild(opt); });
+        } catch(e) { console.error(e); }
+    })();
+
+    async function submitUpgrade() {
+        const payload = {
+            sourceItemId: parseInt(document.getElementById('upgradeSource').value),
+            quantity: parseInt(document.getElementById('upgradeQty').value),
+            newSize: document.getElementById('newSize').value,
+            addedExpense: parseFloat(document.getElementById('upgradeExpense').value) || 0.0
+        };
+        const btn = document.querySelector('.btn-submit'); const oldText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> PROCESSING...'; btn.disabled = true;
+
+        try {
+            const response = await fetch('/api/inventory/upgrade', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+            if(response.ok) {
+                window.showToast("Synthesis Successful!", 'success');
+                setTimeout(() => loadModule('inventory.html', document.querySelector('.nav-item:nth-child(3)')), 1000);
+            } else { await window.handleBackendError(response); }
+        } catch(e) { window.showError("Uplink Failed"); }
+        finally { btn.innerHTML = oldText; btn.disabled = false; }
+    }
+</script>
